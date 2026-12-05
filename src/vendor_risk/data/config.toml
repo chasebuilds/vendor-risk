@@ -1,0 +1,137 @@
+# Default configuration for vendor-risk. Copy this file, change what you need and pass it with
+# --config. Tables you leave out keep these defaults (the merge is per key).
+
+# Inherent risk points per inventory attribute. The sum (0 to 11 here) is the inherent points.
+[inherent.data_types]
+none = 0
+internal = 1
+confidential = 3
+regulated = 4
+
+[inherent.access_levels]
+none = 0
+user_data = 2
+production = 3
+network = 4
+
+[inherent.criticality]
+low = 0
+medium = 1
+high = 2
+critical = 3
+
+# Tier rules, checked top to bottom; the first rule whose conditions all hold sets the tier.
+# A condition left out is not checked. The last rule should have no conditions (catch-all).
+[[tier_rule]]
+name = "regulated data with system access"
+tier = "T1"
+data_types = ["regulated"]
+access_levels = ["user_data", "production", "network"]
+
+[[tier_rule]]
+name = "very high inherent points"
+tier = "T1"
+min_points = 9
+
+[[tier_rule]]
+name = "network or production access to confidential data"
+tier = "T2"
+data_types = ["confidential", "regulated"]
+access_levels = ["production", "network"]
+
+[[tier_rule]]
+name = "high inherent points"
+tier = "T2"
+min_points = 6
+
+[[tier_rule]]
+name = "moderate inherent points"
+tier = "T3"
+min_points = 3
+
+[[tier_rule]]
+name = "everything else"
+tier = "T4"
+
+# What each tier means in practice.
+[tiers.T1]
+label = "critical"
+depth = "full"
+review_months = 6
+rank = 4
+
+[tiers.T2]
+label = "high"
+depth = "full"
+review_months = 12
+rank = 3
+
+[tiers.T3]
+label = "moderate"
+depth = "standard"
+review_months = 24
+rank = 2
+
+[tiers.T4]
+label = "low"
+depth = "lite"
+review_months = 36
+rank = 1
+
+[domain_weights]
+access_control = 1.3
+encryption = 1.3
+logging = 1.0
+incident_response = 1.2
+continuity = 1.0
+subprocessors = 1.0
+data_handling = 1.2
+vulnerability_mgmt = 1.2
+secure_sdlc = 0.9
+privacy = 1.0
+physical = 0.6
+
+# Extra emphasis per tier and domain. Anything not listed is 1.0.
+[tier_domain_multipliers.T1]
+access_control = 1.5
+encryption = 1.5
+incident_response = 1.3
+vulnerability_mgmt = 1.3
+
+[tier_domain_multipliers.T2]
+access_control = 1.25
+encryption = 1.25
+incident_response = 1.15
+
+[scoring]
+credit_yes = 1.0
+credit_partial = 0.5
+credit_no = 0.0
+# Every question weight is treated as 1 when true (used by the sensitivity eval).
+flat_question_weights = false
+# A "yes" or "partial" whose evidence is older than this (relative to the assessment date)
+# keeps at most stale_credit.
+evidence_max_age_days = 365
+stale_credit = 0.5
+# A "yes" with no evidence date counts as stale.
+missing_evidence_date_is_stale = true
+# Any in-scope critical control scored 0 caps the score at critical_fail_cap.
+# Any in-scope critical control scored above 0 but below full credit caps it at critical_partial_cap.
+critical_fail_cap = 50.0
+critical_partial_cap = 75.0
+
+[residual]
+# Residual = inherent index x (1 - control_effectiveness x score / 100).
+# 0.8 means even a perfect score removes at most 80 percent of the inherent risk.
+control_effectiveness = 0.8
+# Upper bounds (exclusive) for each residual level, lowest first.
+levels = [["low", 20.0], ["medium", 35.0], ["high", 50.0], ["critical", 1000.0]]
+
+[findings]
+# Days from the assessment date to the remediation due date, by severity.
+due_days = { critical = 30, high = 60, medium = 90, low = 180 }
+
+[calendar]
+due_soon_days = 60
+renewal_notice_days = 90
+exception_warning_days = 30

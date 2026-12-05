@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Risk Report</title>
+<style>
+/* Frosted glass over a painted office backdrop. Self-contained: no external fonts, scripts or images. */
+:root {
+  --wall: #cdb9a3; --wall-2: #e9ddcf; --wood: #6b4a33; --wood-2: #8a6447; --floor: #b89a80; --glow: #fff6e6; --leaf: #6f7f52; --sofa-1: #4a3a30; --sofa-2: #2c221c;
+  --ink: #2a2019; --ink-2: rgba(42, 32, 25, .62); --ink-3: rgba(42, 32, 25, .38);
+  --glass: rgba(255, 250, 244, .20); --glass-edge: rgba(255, 255, 255, .55); --card: rgba(255, 252, 248, .52); --card-hi: rgba(255, 255, 255, .78); --solidcard: rgba(255, 252, 248, .82);
+  --shadow: rgba(70, 40, 20, .22);
+  --me: #e2583a; --good: #1f9a72; --good-bg: rgba(31, 154, 114, .14); --bad: #c8452c; --bad-bg: rgba(226, 88, 58, .14); --warn: #a8670f; --warn-bg: rgba(200, 130, 20, .15);
+  --solid: #2a2019; --solid-fg: #fbf5ee; --orb-hi: #fff; --orb-lo: #3f6532;
+  --f-ui: "Onest", "Segoe UI", system-ui, sans-serif; --f-num: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+  --r-lg: 28px; --r-md: 18px; --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --wall: #2a1f19; --wall-2: #3b2c22; --wood: #1d140e; --wood-2: #33241a; --floor: #241a14; --glow: #ffb867; --leaf: #2f3a24;
+  --ink: #f6ece2; --ink-2: rgba(246, 236, 226, .66); --ink-3: rgba(246, 236, 226, .38);
+  --glass: rgba(34, 24, 18, .32); --glass-edge: rgba(255, 255, 255, .14); --card: rgba(48, 36, 28, .55); --card-hi: rgba(70, 54, 42, .75); --solidcard: rgba(40, 30, 23, .88);
+  --shadow: rgba(0, 0, 0, .45); --me: #ff7a55; --good: #4fd1a1; --good-bg: rgba(79, 209, 161, .14); --bad: #ff8a6a; --bad-bg: rgba(255, 122, 85, .16); --warn: #f0b45a; --warn-bg: rgba(240, 180, 90, .15);
+  --solid: #f6ece2; --solid-fg: #2a2019; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --wall: #2a1f19; --wall-2: #3b2c22; --wood: #1d140e; --wood-2: #33241a; --floor: #241a14; --glow: #ffb867; --leaf: #2f3a24;
+  --ink: #f6ece2; --ink-2: rgba(246, 236, 226, .66); --ink-3: rgba(246, 236, 226, .38);
+  --glass: rgba(34, 24, 18, .32); --glass-edge: rgba(255, 255, 255, .14); --card: rgba(48, 36, 28, .55); --card-hi: rgba(70, 54, 42, .75); --solidcard: rgba(40, 30, 23, .88);
+  --shadow: rgba(0, 0, 0, .45); --me: #ff7a55; --good: #4fd1a1; --good-bg: rgba(79, 209, 161, .14); --bad: #ff8a6a; --bad-bg: rgba(255, 122, 85, .16); --warn: #f0b45a; --warn-bg: rgba(240, 180, 90, .15);
+  --solid: #f6ece2; --solid-fg: #2a2019; color-scheme: dark }
+
+* { box-sizing: border-box }
+html, body { min-height: 100% }
+body { background: var(--wall); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+
+.room { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: radial-gradient(60% 50% at 78% 18%, var(--glow), transparent 70%), linear-gradient(180deg, var(--wall-2) 0%, var(--wall) 62%, var(--floor) 62.2%, var(--floor) 100%) }
+.room i { position: absolute; display: block }
+.room .panel { left: 0; top: 0; width: 13%; height: 70%; background: repeating-linear-gradient(90deg, var(--wood) 0 18px, var(--wood-2) 18px 22px) }
+.room .shelf { right: 6%; top: 8%; width: 30%; height: 46%; border-radius: 6px; background: linear-gradient(180deg, var(--wood-2), var(--wood)); box-shadow: inset 0 -14px 0 rgba(0,0,0,.18) }
+.room .window { right: 9%; top: 11%; width: 24%; height: 34%; border-radius: 4px; background: linear-gradient(160deg, var(--glow), var(--wall-2)); opacity: .9 }
+.room .sofa { left: -4%; bottom: 8%; width: 34%; height: 22%; border-radius: 40px 40px 12px 12px; background: linear-gradient(180deg, var(--sofa-1), var(--sofa-2)) }
+.room .lamp { left: 26%; top: 18%; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, var(--glow) 0%, transparent 65%) }
+.room .plant { right: 2%; bottom: 14%; width: 120px; height: 240px; border-radius: 60px 60px 20px 20px; background: radial-gradient(ellipse at 50% 30%, var(--leaf), transparent 70%) }
+.room .table { left: 40%; bottom: 4%; width: 26%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, var(--wood-2), var(--wood) 70%, transparent 72%) }
+
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-edge), 0 24px 60px -20px var(--shadow) }
+.card { background: var(--card); border: 1px solid var(--glass-edge); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--glass-edge);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s }
+.card.lift:hover { transform: translateY(-4px); background: var(--card-hi) }
+.card.solid-read { background: var(--solidcard) }
+
+.app { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+  padding-block: 18px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+
+.bar { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: var(--r-pill) }
+.who { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; white-space: nowrap }
+.who b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--solid-fg); font-size: 11px; letter-spacing: .04em }
+.mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; max-width: 440px; margin: 0 auto; padding: 7px 14px; border-radius: var(--r-pill); background: var(--card); font-size: 13px; color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.mid .orb { flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--orb-hi), var(--me) 55%, var(--orb-lo)) }
+.chip { font-size: 12px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--card); white-space: nowrap; color: var(--ink-2) }
+
+.stage { border-radius: var(--r-lg); padding: clamp(18px, 3vw, 30px); min-height: 60vh }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px }
+h1 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 600; letter-spacing: -.025em; text-wrap: balance }
+.sub { margin: 4px 0 0; color: var(--ink-2); max-width: 66ch }
+.tag { font-family: var(--f-num); font-size: 11px; padding: 7px 12px; border-radius: var(--r-pill); background: var(--solid); color: var(--solid-fg); white-space: nowrap }
+
+.view { animation: unfrost .45s cubic-bezier(.2,.8,.2,1) both; display: flex; flex-direction: column; gap: 14px }
+@keyframes unfrost { from { filter: blur(14px); opacity: .25; transform: scale(.985) } to { filter: none; opacity: 1; transform: none } }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.tile .lbl { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px }
+.tile .big { font-size: 30px; font-weight: 500 }
+.tile .big small { font-size: 16px; opacity: .5 }
+.tile.solid { background: var(--solid); color: var(--solid-fg); border-color: transparent }
+.tile.solid .lbl, .tile.solid .note { color: inherit; opacity: .75 }
+.note { font-size: 12px; color: var(--ink-2) }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); width: fit-content; white-space: nowrap }
+.pill.good { background: var(--good-bg); color: var(--good) }
+.pill.bad { background: var(--bad-bg); color: var(--bad) }
+.pill.warn { background: var(--warn-bg); color: var(--warn) }
+.pill.flat { background: var(--card); color: var(--ink-2) }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px }
+.panel-card { padding: 18px 20px; min-width: 0 }
+.panel-card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.panel-card p { margin: 0 0 10px; max-width: 68ch }
+.panel-card p:last-child { margin-bottom: 0 }
+.row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 14px }
+.row-head h2 { margin: 0 }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend .sw { width: 14px; height: 8px; border-radius: 3px; background: var(--c) }
+.legend .tk { width: 2px; height: 12px; border-radius: 1px; background: var(--ink) }
+
+/* Field chart: bar = model, tick = always-guess baseline */
+.fc { display: grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr) auto; column-gap: 14px; row-gap: 4px; align-items: center }
+.fc .row { display: contents }
+.fc .name { font-size: 13px; padding: 4px 0; min-width: 0 }
+.fc .name small { display: block; font-size: 11px; color: var(--ink-3) }
+.fc .row:hover .name, .fc .row:focus-visible .name { color: var(--me) }
+.fc .row:focus-visible { outline: none }
+.ftrack { position: relative; height: 26px; border-radius: 6px }
+.fc .row:hover .ftrack, .fc .row:focus-visible .ftrack { background: var(--card) }
+.ftrack::before { content: ""; position: absolute; inset: 11px 0 auto; height: 4px; background: var(--ink-3); opacity: .25; border-radius: 4px }
+.ftrack .fill { position: absolute; left: 0; top: 7px; height: 12px; border-radius: 0 4px 4px 0; background: var(--c) }
+.ftrack .base { position: absolute; top: 2px; width: 3px; height: 22px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--card-hi) }
+.fc .val { font-size: 12px; white-space: nowrap; text-align: right }
+.axis { position: relative; height: 16px; font-size: 10.5px; color: var(--ink-3); margin-top: 4px }
+.axis span { position: absolute; transform: translateX(-50%) }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px }
+th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 12px; padding: 0 10px 10px; white-space: nowrap }
+th .i { margin-left: 4px; vertical-align: -2px }
+td { padding: 10px 10px; border-top: 1px solid var(--glass-edge); vertical-align: top }
+tbody tr:hover td { background: var(--card) }
+td.n, th.n { text-align: right; white-space: nowrap }
+tr.total td { font-weight: 600 }
+.scroll { overflow-x: auto }
+.scroll table { min-width: 400px }
+
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 70ch }
+.qs { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; counter-reset: s }
+.flow div { padding: 12px 14px; font-size: 12.5px; line-height: 1.45 }
+.flow b { display: block; font-size: 13px; margin-bottom: 2px }
+.flow div::before { counter-increment: s; content: counter(s); font-family: var(--f-num); font-size: 11px; color: var(--me); display: block; margin-bottom: 4px }
+pre { margin: 0; font: 12px/1.55 var(--f-num); overflow-x: auto; white-space: pre }
+.hint { font-size: 11.5px; color: var(--ink-3); margin-top: 12px }
+
+/* Hover details */
+[data-tip], [data-f] { cursor: help }
+.i { flex: none; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 1;
+  border: 1px solid currentColor; opacity: .7; font-family: var(--f-ui) }
+.i:hover, .i:focus-visible { opacity: 1 }
+.tip { position: fixed; z-index: 30; left: 0; top: 0; max-width: min(300px, calc(100vw - 24px)); padding: 11px 13px; border-radius: 14px;
+  background: var(--solid); color: var(--solid-fg); font-size: 12.5px; line-height: 1.5; box-shadow: 0 14px 34px -10px var(--shadow);
+  pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s }
+.tip.on { opacity: 1; transform: none }
+.tip b { font-weight: 600 }
+.tip .t { display: block; font-weight: 600; margin-bottom: 3px }
+.tip .r { display: flex; justify-content: space-between; gap: 14px }
+.tip .v { font-family: var(--f-num); font-variant-numeric: tabular-nums }
+.tip hr { border: 0; border-top: 1px solid currentColor; opacity: .2; margin: 7px 0 }
+
+.dock { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 4px; padding: 6px; border-radius: var(--r-pill); max-width: calc(100vw - 24px); overflow-x: auto }
+.dock button { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); background: transparent; border: 0; padding: 9px 15px; border-radius: var(--r-pill); cursor: pointer; transition: background .2s, color .2s; white-space: nowrap }
+.dock button:hover { color: var(--ink) }
+.dock button[aria-current="page"] { background: var(--card-hi); color: var(--ink); box-shadow: 0 4px 14px -6px var(--shadow) }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--me); outline-offset: 2px }
+
+@media (prefers-reduced-motion: reduce) { .view { animation: none } .card, .tip { transition: none } }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bar .chip { display: none } }
+@media (max-width: 520px) {
+  .who span { display: none }
+  .fc { grid-template-columns: minmax(0, 1fr) auto }
+  .fc .name { grid-column: 1 / -1; margin-top: 6px }
+  .tile .big { font-size: 24px }
+  .dock button { padding: 9px 11px; font-size: 12.5px }
+}
+
+/* Subject object: a filing cabinet with vendor folders in place of the plant */
+.room .plant { display: none }
+.room .cab { right: 3%; bottom: 10%; width: 150px; height: 230px; border-radius: 8px;
+  background: repeating-linear-gradient(180deg, var(--wood-2) 0 70px, var(--wood) 70px 76px); box-shadow: inset 0 -10px 0 rgba(0,0,0,.18) }
+.room .cab::before { content: ""; position: absolute; left: 50%; top: 30px; width: 40px; height: 6px; margin-left: -20px; border-radius: 3px; background: var(--glow);
+  box-shadow: 0 76px 0 var(--glow), 0 152px 0 var(--glow) }
+.room .folders { right: 4.5%; bottom: calc(10% + 230px); width: 110px; height: 34px;
+  background: linear-gradient(90deg, var(--me) 0 22%, transparent 22% 26%, var(--wall-2) 26% 50%, transparent 50% 54%, var(--leaf) 54% 76%, transparent 76% 80%, var(--wood-2) 80%); border-radius: 4px 4px 0 0; opacity: .85 }
+
+.heat { display: grid; gap: 6px; font-size: 12px }
+.heat .hc { border-radius: 10px; padding: 12px 8px; text-align: center; font-family: var(--f-num); font-size: 18px; font-weight: 500; cursor: help }
+.heat .hh { color: var(--ink-2); text-align: center; align-self: end; padding-bottom: 2px }
+.heat .hr { color: var(--ink-2); align-self: center; white-space: nowrap }
+.lvl-low { background: var(--good-bg); color: var(--good) }
+.lvl-medium { background: var(--warn-bg); color: var(--warn) }
+.lvl-high { background: var(--bad-bg); color: var(--bad) }
+.lvl-critical { background: var(--bad); color: var(--solid-fg) }
+.sev { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap; display: inline-block }
+.sev-critical { background: var(--bad); color: var(--solid-fg) } .sev-high { background: var(--bad-bg); color: var(--bad) }
+.sev-medium { background: var(--warn-bg); color: var(--warn) } .sev-low { background: var(--card); color: var(--ink-2) }
+.mini { position: relative; height: 10px; min-width: 90px; border-radius: 5px; background: var(--card) }
+.mini i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--c) }
+.trend { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; align-items: end }
+.trend .col { display: flex; flex-direction: column; align-items: center; gap: 6px }
+.trend .barwrap { height: 160px; width: 46px; display: flex; align-items: flex-end; border-radius: 10px; background: var(--card) }
+.trend .barwrap i { display: block; width: 100%; border-radius: 10px; background: var(--me) }
+.filters { display: flex; gap: 8px; flex-wrap: wrap }
+.filters button { font: inherit; font-size: 12px; border: 1px solid var(--glass-edge); background: var(--card); color: var(--ink-2); padding: 5px 12px; border-radius: var(--r-pill); cursor: pointer }
+.filters button[aria-pressed="true"] { background: var(--solid); color: var(--solid-fg) }
+.small { font-size: 12px; color: var(--ink-2) }
+td .sub2 { display: block; font-size: 11.5px; color: var(--ink-3) }
+.scroll.tall { max-height: 560px; overflow-y: auto }
+@media (max-width: 860px) { .room .cab, .room .folders { display: none } }
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"><i class="panel"></i><i class="shelf"></i><i class="window"></i><i class="lamp"></i><i class="sofa"></i><i class="table"></i><i class="cab"></i><i class="folders"></i></div>
+
+<div class="app">
+  <header class="bar glass">
+    <div class="who" data-tip="who" tabindex="0"><b>VR</b><span>Vendor risk</span></div>
+    <div class="mid"><span class="orb" aria-hidden="true"></span><span id="midline">Third-party security risk portfolio</span></div>
+    <span class="chip" data-tip="data" tabindex="0" id="asof">as of</span>
+  </header>
+  <main class="stage glass" id="stage"></main>
+</div>
+
+<nav class="dock glass" aria-label="Views">
+  <button type="button" data-view="overview">Overview</button>
+  <button type="button" data-view="vendors">Vendors</button>
+  <button type="button" data-view="findings">Findings</button>
+  <button type="button" data-view="calendar">Calendar</button>
+  <button type="button" data-view="trend">Trend</button>
+  <button type="button" data-view="method">Method</button>
+</nav>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const S = DATA.summary;
+const TIPS = {
+  who: `<span class="t">Who this is for</span>Small GRC and IT teams tracking third-party security risk.`,
+  data: `<span class="t">Where the numbers come from</span>The vendor inventory, questionnaire responses and exception register passed to vendor-risk. Dates are relative to the as-of date.`,
+  heat: `<span class="t">Heatmap</span>Rows are inherent tiers from the inventory. Columns are residual levels after the control score is applied. Cells far right on the top row need attention first.`,
+  residual: `<span class="t">Residual</span>inherent index x (1 - effectiveness x score / 100). Effectiveness defaults to 0.8, so controls never remove all inherent risk.`,
+  score: `<span class="t">Control score</span>Weighted share of credit across in-scope questions, capped when a critical control fails (50) or is only partly met (75).`,
+  conc: `<span class="t">Concentration</span>How much regulated data sits with vendors the business depends on most.`,
+  trend: `<span class="t">Trend</span>Mean control score and count of vendors in the two worst residual levels, per review cycle.`,
+  heur: `<span class="t">Heuristic, not a model</span>The weights are choices, not fitted to breach data. The sensitivity table in the README shows how much rankings move when the weights change.`
+};
+
+const stage = document.getElementById("stage"), tip = document.getElementById("tip");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const info = key => `<span class="i" data-tip="${key}" tabindex="0" aria-label="What does this mean?">?</span>`;
+const fmt = v => v == null ? "n/a" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(1)) : esc(v));
+const lvlColor = l => l === "low" ? "var(--good)" : l === "medium" ? "var(--warn)" : "var(--bad)";
+const nice = s => esc(String(s).replace(/_/g, " "));
+document.getElementById("asof").textContent = "As of " + DATA.as_of;
+
+function overview() {
+  const c = DATA.conc;
+  const cols = DATA.levels.length;
+  let heat = `<div class="heat" style="grid-template-columns: 90px repeat(${cols}, minmax(0, 1fr))"><div></div>`;
+  heat += DATA.levels.map(l => `<div class="hh">${nice(l)}</div>`).join("");
+  for (const t of DATA.tiers) {
+    const label = (DATA.vendors.find(v => v.tier === t) || {}).label || "";
+    heat += `<div class="hr">${esc(t)} <span class="small">${esc(label)}</span></div>`;
+    for (const l of DATA.levels) {
+      const n = DATA.heat[t][l];
+      const names = DATA.vendors.filter(v => v.tier === t && v.level === l).slice(0, 6).map(v => esc(v.name)).join("<br>");
+      heat += `<div class="hc ${n ? "lvl-" + l : ""}" style="${n ? "" : "background:var(--card);color:var(--ink-3)"}" data-html="${esc(`<span class='t'>${esc(t)} inherent, ${esc(l)} residual</span>${n} vendor${n === 1 ? "" : "s"}${names ? "<hr>" + names : ""}`)}" tabindex="0">${n}</div>`;
+    }
+  }
+  heat += "</div>";
+  const top = DATA.vendors.slice(0, 8);
+  return `<div class="head"><div><h1>${esc(DATA.title)}</h1>
+    <p class="sub">${S.vendors} vendors, ${S.assessed} with a scored questionnaire. Inherent tier comes from the inventory; residual risk applies the control score. ${info("heur")}</p></div>
+    <span class="tag">as of ${esc(DATA.as_of)}</span></div>
+  <div class="tiles">
+    <div class="card lift tile solid"><span class="lbl">High or critical residual</span><span class="big num">${S.high_residual}<small>/${S.vendors}</small></span><span class="note">${S.t1} vendors are tier T1</span></div>
+    <div class="card lift tile"><span class="lbl">Open findings</span><span class="big num">${S.open_findings}</span><span class="pill ${S.critical_findings ? "bad" : "good"}">${S.critical_findings} critical</span></div>
+    <div class="card lift tile"><span class="lbl">Reviews overdue or never done</span><span class="big num">${S.overdue_reviews}</span><span class="pill ${S.renewals_due ? "warn" : "flat"}">${S.renewals_due} contracts ending soon</span></div>
+    <div class="card lift tile"><span class="lbl">Exceptions</span><span class="big num">${DATA.exceptions.length}</span><span class="pill ${S.exceptions_expired ? "bad" : "flat"}">${S.exceptions_expired} expired, ${S.exceptions_expiring} expiring</span></div>
+  </div>
+  <div class="grid2">
+    <section class="card panel-card"><div class="row-head"><h2>Inherent vs residual ${info("heat")}</h2></div>${heat}<p class="hint">Hover or tap a cell to see vendors.</p></section>
+    <section class="card panel-card"><h2>Concentration ${info("conc")}</h2>
+      <div class="scroll"><table><tbody>
+        <tr><td>Vendors holding regulated data</td><td class="n num">${c.regulated_data_vendors}</td></tr>
+        <tr><td>Business-critical vendors with regulated data</td><td class="n num">${c.critical_vendors_with_regulated_data}</td></tr>
+        <tr><td>Regulated-data vendors with production or network access</td><td class="n num">${c.regulated_with_production_or_network_access}</td></tr>
+        <tr><td>Regulated-data vendors at high or critical residual</td><td class="n num">${c.regulated_with_high_residual}</td></tr>
+      </tbody></table></div>
+      <p class="small" style="margin-top:12px">Services with the most T1 and T2 vendors: ${c.by_service.slice(0, 5).map(s => `${esc(s.service)} (${s.t1_t2_vendors})`).join(", ") || "none"}</p>
+    </section>
+  </div>
+  <section class="card panel-card"><div class="row-head"><h2>Highest residual risk ${info("residual")}</h2>
+    <div class="legend"><span><i class="sw" style="--c:var(--bad)"></i>High or critical</span><span><i class="sw" style="--c:var(--warn)"></i>Medium</span><span><i class="sw" style="--c:var(--good)"></i>Low</span></div></div>
+    ${barChart(top)}</section>
+  ${DATA.warnings.length ? `<section class="card panel-card solid-read"><h2>Input warnings</h2><ul class="steps">${DATA.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}`;
+}
+
+function barChart(arr) {
+  const max = Math.max(100, ...arr.map(v => v.residual));
+  return `<div class="fc">${arr.map(v => `<div class="row" data-v="${esc(v.id)}" tabindex="0" aria-label="${esc(v.name)}: residual ${fmt(v.residual)}">
+    <div class="name">${esc(v.name)}<small>${esc(v.tier)} ${esc(v.label)}, score ${fmt(v.score)}</small></div>
+    <div class="ftrack"><i class="fill" style="width:${(100 * v.residual / max).toFixed(1)}%;--c:${lvlColor(v.level)}"></i></div>
+    <div class="val num">${fmt(v.residual)} <span style="color:var(--ink-3)">${esc(v.level)}</span></div></div>`).join("")}
+    <div></div><div class="axis">${[0, 25, 50, 75, 100].map(t => `<span class="num" style="left:${t}%">${Math.round(t * max / 100)}</span>`).join("")}</div><div></div></div>`;
+}
+
+let vendorFilter = "all";
+function vendors() {
+  const rows = DATA.vendors.filter(v => vendorFilter === "all" || v.tier === vendorFilter);
+  const btn = t => `<button type="button" data-filter="${t}" aria-pressed="${vendorFilter === t}">${t === "all" ? "All" : t}</button>`;
+  return `<div class="head"><div><h1>Vendors by residual risk</h1><p class="sub">Ranked worst first. Score is the questionnaire control score ${info("score")}; residual applies it to the inherent index ${info("residual")}.</p></div>
+    <div class="filters">${["all", ...DATA.tiers].map(btn).join("")}</div></div>
+  <section class="card panel-card solid-read"><div class="scroll tall"><table style="min-width:760px"><thead><tr>
+    <th class="n">#</th><th>Vendor</th><th>Tier</th><th class="n">Inherent</th><th class="n">Score</th><th>Critical gaps</th><th>Residual</th><th class="n">Open</th><th>Owner</th></tr></thead>
+    <tbody>${rows.map(v => `<tr><td class="n num">${v.rank}</td><td>${esc(v.name)}<span class="sub2">${esc(v.id)}, assessed ${fmt(v.assessed_on)}</span></td>
+      <td>${esc(v.tier)}<span class="sub2">${esc(v.rule)}</span></td><td class="n num">${fmt(v.index)}</td>
+      <td class="n num">${fmt(v.score)}${v.raw != null && v.raw > v.score ? `<span class="sub2">raw ${fmt(v.raw)}, capped</span>` : ""}</td>
+      <td>${v.capped_by.map(esc).join(", ")}</td>
+      <td><div class="mini" title="${fmt(v.residual)}"><i style="width:${Math.min(100, v.residual)}%;--c:${lvlColor(v.level)}"></i></div><span class="sub2 num">${fmt(v.residual)} ${esc(v.level)}</span></td>
+      <td class="n num">${v.open}</td><td>${esc(v.owner)}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+let sevFilter = "all";
+function findings() {
+  const rows = DATA.findings.filter(f => sevFilter === "all" || f.sev === sevFilter);
+  const btn = t => `<button type="button" data-sev="${t}" aria-pressed="${sevFilter === t}">${t === "all" ? "All" : t}</button>`;
+  return `<div class="head"><div><h1>Open findings</h1><p class="sub">Showing ${DATA.findings.length} of ${DATA.findings_total} open findings, most severe first. Accepted risks are on the Calendar view. Full list in findings.csv.</p></div>
+    <div class="filters">${["all", "critical", "high", "medium", "low"].map(btn).join("")}</div></div>
+  <section class="card panel-card solid-read"><div class="scroll tall"><table style="min-width:820px"><thead><tr>
+    <th>Severity</th><th>Vendor</th><th>Question</th><th>Issue</th><th>Remediation ask</th><th>Owner</th><th>Due</th></tr></thead>
+    <tbody>${rows.map(f => `<tr><td><span class="sev sev-${esc(f.sev)}">${esc(f.sev)}</span></td><td>${esc(f.vendor)}<span class="sub2">${esc(f.tier)}</span></td>
+      <td class="num">${esc(f.q)}<span class="sub2">${nice(f.domain)}</span></td><td>${esc(f.issue)}${f.notes ? `<span class="sub2">Vendor note: ${esc(f.notes)}</span>` : ""}</td>
+      <td>${esc(f.ask)}</td><td>${esc(f.owner)}</td><td class="num">${esc(f.due)}${f.overdue ? ` <span class="pill bad">overdue</span>` : ""}${f.status === "exception_expired" ? ` <span class="pill warn">exception expired</span>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+function calendar() {
+  const statusPill = s => `<span class="pill ${s === "overdue" || s === "never_reviewed" || s === "ended" || s === "expired" ? "bad" : s === "due_soon" || s === "renewal_due" || s === "expiring" ? "warn" : "flat"}">${nice(s)}</span>`;
+  return `<div class="head"><div><h1>Review calendar</h1><p class="sub">Next review = last review + the tier cadence. Only vendors needing action are listed; calendar.csv has every vendor.</p></div><span class="tag">as of ${esc(DATA.as_of)}</span></div>
+  <section class="card panel-card solid-read"><h2>Reviews and renewals</h2><div class="scroll tall"><table style="min-width:720px"><thead><tr>
+    <th>Vendor</th><th>Tier</th><th>Last review</th><th>Next review</th><th>Review</th><th>Contract end</th><th>Renewal</th></tr></thead>
+    <tbody>${DATA.calendar.map(c => `<tr><td>${esc(c.vendor)}<span class="sub2">${esc(c.owner)}</span></td><td>${esc(c.tier)}</td><td class="num">${fmt(c.last_review)}</td>
+      <td class="num">${fmt(c.next_review)}</td><td>${statusPill(c.review_status)}</td><td class="num">${fmt(c.contract_end)}</td><td>${statusPill(c.renewal_status)}</td></tr>`).join("")}</tbody></table></div></section>
+  <section class="card panel-card solid-read"><h2>Exception register</h2><div class="scroll"><table style="min-width:720px"><thead><tr>
+    <th>ID</th><th>Vendor</th><th>Question</th><th>Approver</th><th>Expires</th><th>Status</th><th>Compensating controls</th></tr></thead>
+    <tbody>${DATA.exceptions.map(e => `<tr><td class="num">${esc(e.exception_id)}</td><td>${esc(e.vendor)}</td><td class="num">${esc(e.question_id)}</td><td>${esc(e.approver)}</td>
+      <td class="num">${fmt(e.expires_on)}</td><td>${statusPill(e.status)}</td><td>${esc(e.compensating_controls)}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+function trend() {
+  const t = DATA.trend;
+  const maxHigh = Math.max(1, ...t.map(x => x.high_or_critical_residual));
+  return `<div class="head"><div><h1>Trend across review cycles ${info("trend")}</h1><p class="sub">Each cycle scores the vendors assessed in it. Vendors assessed in fewer cycles only count where they have answers.</p></div></div>
+  <div class="grid2">
+    <section class="card panel-card"><h2>Mean control score</h2><div class="trend">${t.map(x => `<div class="col"><span class="num">${fmt(x.mean_score)}</span><div class="barwrap"><i style="height:${x.mean_score}%"></i></div><span class="small">${esc(x.cycle)}</span></div>`).join("")}</div></section>
+    <section class="card panel-card"><h2>Vendors at high or critical residual</h2><div class="trend">${t.map(x => `<div class="col"><span class="num">${x.high_or_critical_residual}</span><div class="barwrap"><i style="height:${100 * x.high_or_critical_residual / maxHigh}%;background:var(--bad)"></i></div><span class="small">${esc(x.cycle)}</span></div>`).join("")}</div></section>
+  </div>
+  <section class="card panel-card solid-read"><div class="scroll"><table><thead><tr><th>Cycle</th><th class="n">Assessed</th><th class="n">Mean score</th><th class="n">Median score</th><th class="n">High or critical residual</th></tr></thead>
+    <tbody>${t.map(x => `<tr><td>${esc(x.cycle)}</td><td class="n num">${x.assessed}</td><td class="n num">${fmt(x.mean_score)}</td><td class="n num">${fmt(x.median_score)}</td><td class="n num">${x.high_or_critical_residual}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+function method() {
+  return `<div class="head"><div><h1>How the numbers are made</h1><p class="sub">A transparent heuristic. Every weight lives in config.toml and can be changed.</p></div></div>
+  <div class="grid2">
+    <section class="card panel-card solid-read"><h2>Inherent tier</h2><ol class="steps">
+      <li>Points = data type (0 to 4) + access level (0 to 4) + business criticality (0 to 3).</li>
+      <li>Tier rules are checked top to bottom; the first match wins (for example, regulated data with system access is T1).</li>
+      <li>The tier sets questionnaire depth (lite, standard, full) and review cadence.</li></ol></section>
+    <section class="card panel-card solid-read"><h2>Control score</h2><ol class="steps">
+      <li>Credit: yes 1, partial 0.5, no 0. Unanswered counts as no.</li>
+      <li>NA is dropped where allowed, and scored as no where it is not.</li>
+      <li>Yes with evidence older than 365 days, or undated, keeps only 0.5.</li>
+      <li>Weight = question weight x domain weight x tier multiplier.</li>
+      <li>A failed critical control caps the score at 50; a partial or stale one at 75.</li></ol></section>
+    <section class="card panel-card solid-read"><h2>Residual risk</h2><ol class="steps">
+      <li>Inherent index = points / max points x 100.</li>
+      <li>Residual = index x (1 - 0.8 x score / 100).</li>
+      <li>Levels: low under 20, medium under 35, high under 50, critical above.</li></ol></section>
+    <section class="card panel-card"><h2>Limits</h2><p>No ground truth exists for vendor risk, so the scores are not validated against incidents. The eval checks properties (better answers never lower a score, the cap always applies), planted weak vendors, and how rankings move when weights change.</p></section>
+  </div>`;
+}
+
+/* Tooltips: hover with a mouse, focus with a keyboard, tap on a phone */
+const SEL = "[data-tip],[data-v],[data-html]";
+let tipFor = null;
+function tipHTML(el) {
+  if (el.dataset.tip) return TIPS[el.dataset.tip] || "";
+  if (el.dataset.html) return el.dataset.html;
+  if (el.dataset.v) {
+    const v = DATA.vendors.find(x => x.id === el.dataset.v);
+    if (!v) return "";
+    return `<span class="t">${esc(v.name)}</span>${esc(v.service)}, owner ${esc(v.owner)}<hr>
+      <div class="r"><span>Tier</span><span class="v">${esc(v.tier)} (${esc(v.label)})</span></div>
+      <div class="r"><span>Inherent index</span><span class="v">${fmt(v.index)}</span></div>
+      <div class="r"><span>Control score</span><span class="v">${fmt(v.score)}</span></div>
+      <div class="r"><span>Residual</span><span class="v">${fmt(v.residual)} ${esc(v.level)}</span></div>
+      ${v.capped_by.length ? `<hr>Critical controls not fully met: ${v.capped_by.map(esc).join(", ")}` : ""}`;
+  }
+  return "";
+}
+function showTip(el) {
+  const html = tipHTML(el);
+  if (!html) return hideTip();
+  tipFor = el; tip.innerHTML = html; tip.classList.add("on");
+  const r = (el.classList.contains("row") ? el.querySelector(".ftrack") : el).getBoundingClientRect();
+  const t = tip.getBoundingClientRect(), pad = 12, vw = innerWidth, vh = innerHeight;
+  const left = Math.max(pad, Math.min(r.left + r.width / 2 - t.width / 2, vw - t.width - pad));
+  let top = r.top - t.height - 10;
+  if (top < pad) top = Math.min(r.bottom + 10, vh - t.height - pad);
+  tip.style.left = left + "px"; tip.style.top = Math.max(pad, top) + "px";
+}
+function hideTip() { tipFor = null; tip.classList.remove("on") }
+document.addEventListener("pointerover", e => {
+  if (e.pointerType !== "mouse") return;
+  const el = e.target.closest(SEL);
+  if (el && el !== tipFor) showTip(el); else if (!el && tipFor) hideTip();
+});
+document.addEventListener("pointerleave", hideTip);
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-filter]"), s = e.target.closest("[data-sev]");
+  if (f) { vendorFilter = f.dataset.filter; return show("vendors", true) }
+  if (s) { sevFilter = s.dataset.sev; return show("findings", true) }
+  const el = e.target.closest(SEL);
+  if (el) { el === tipFor && e.pointerType !== "mouse" ? hideTip() : showTip(el) } else hideTip();
+});
+document.addEventListener("focusin", e => { const el = e.target.closest(SEL); if (el && e.target === el) showTip(el) });
+document.addEventListener("focusout", hideTip);
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip() });
+addEventListener("scroll", hideTip, {passive: true});
+addEventListener("resize", hideTip);
+
+const VIEWS = {overview, vendors, findings, calendar, trend, method};
+let current = "overview";
+function show(name, keepHash) {
+  hideTip();
+  current = VIEWS[name] ? name : "overview";
+  stage.innerHTML = `<div class="view">${VIEWS[current]()}</div>`;
+  document.querySelectorAll(".dock button").forEach(b => b.dataset.view === current ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (!keepHash) { try { history.replaceState(null, "", "#" + current) } catch (_) {} scrollTo({top: 0}) }
+}
+document.querySelectorAll(".dock button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+addEventListener("hashchange", () => show(location.hash.slice(1), true));
+show(location.hash.slice(1), true);
+</script>
+</body>
+</html>

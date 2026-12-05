@@ -1,0 +1,463 @@
+# Original question bank for vendor-risk. Written for this project; not taken from any
+# published or proprietary questionnaire.
+#
+# Fields:
+#   id        stable identifier, used in responses and exceptions
+#   domain    key into [domain_weights] in config.toml
+#   text      the question sent to the vendor
+#   weight    1 (useful), 2 (important), 3 (essential)
+#   depth     lowest questionnaire depth that includes it: lite < standard < full
+#   critical  a failed critical control caps the vendor score (see config [scoring])
+#   na        whether "NA" is an acceptable answer; NA on a question with na = false is scored as "no"
+#   ask       remediation ask placed on the finding when the control is missing or partial
+
+# Access control
+[[question]]
+id = "AC-01"
+domain = "access_control"
+text = "Is multi-factor authentication enforced for every workforce account that can reach systems holding our data?"
+weight = 3
+depth = "lite"
+critical = true
+na = false
+ask = "Enforce MFA for all workforce accounts with access to our data and send the identity provider policy export as evidence."
+
+[[question]]
+id = "AC-02"
+domain = "access_control"
+text = "Are accounts disabled within one business day after a person leaves or changes role?"
+weight = 2
+depth = "lite"
+critical = false
+na = false
+ask = "Tie account removal to the HR leaver process and show three recent leavers with disable timestamps."
+
+[[question]]
+id = "AC-03"
+domain = "access_control"
+text = "Is privileged access reviewed at least every quarter, with a recorded sign-off?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Start a quarterly privileged access review and share the latest signed review record."
+
+[[question]]
+id = "AC-04"
+domain = "access_control"
+text = "Is administrative access to production limited to named people with a written business need?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "List the named production administrators and the approval behind each one."
+
+[[question]]
+id = "AC-05"
+domain = "access_control"
+text = "Are shared or generic logins banned, or individually tracked where one cannot be avoided?"
+weight = 1
+depth = "full"
+critical = false
+na = false
+ask = "Remove shared logins or put them in a vault that records who checked each one out."
+
+# Encryption
+[[question]]
+id = "EN-01"
+domain = "encryption"
+text = "Is our data encrypted in transit over public networks using a currently supported TLS version?"
+weight = 3
+depth = "lite"
+critical = true
+na = false
+ask = "Disable legacy protocols on every endpoint that carries our data and share a recent external TLS scan."
+
+[[question]]
+id = "EN-02"
+domain = "encryption"
+text = "Is our data encrypted at rest in every datastore and backup that holds it?"
+weight = 3
+depth = "lite"
+critical = true
+na = true
+ask = "Turn on at-rest encryption for every store and backup holding our data and confirm the configuration in writing."
+
+[[question]]
+id = "EN-03"
+domain = "encryption"
+text = "Are encryption keys held in a managed key service or hardware module with access limited to a small group?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Move keys into a managed key service and restrict key administration to named staff."
+
+[[question]]
+id = "EN-04"
+domain = "encryption"
+text = "Are keys rotated on a set schedule and straight away after a suspected exposure?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Write a key rotation schedule and record the last rotation date for each key protecting our data."
+
+# Logging and monitoring
+[[question]]
+id = "LG-01"
+domain = "logging"
+text = "Are sign-in and administrative events sent to a central log store?"
+weight = 2
+depth = "lite"
+critical = false
+na = false
+ask = "Forward authentication and admin events to a central log platform."
+
+[[question]]
+id = "LG-02"
+domain = "logging"
+text = "Are security logs kept for at least twelve months?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Extend security log retention to at least twelve months."
+
+[[question]]
+id = "LG-03"
+domain = "logging"
+text = "Are security alerts looked at by a person or on-call rotation within a set response time?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Assign alert triage to an on-call rotation with a written response target."
+
+[[question]]
+id = "LG-04"
+domain = "logging"
+text = "Are logs protected so the people whose actions they record cannot change or delete them?"
+weight = 1
+depth = "full"
+critical = false
+na = false
+ask = "Make security logs append-only or ship them to an account administrators cannot alter."
+
+# Incident response
+[[question]]
+id = "IR-01"
+domain = "incident_response"
+text = "Will you tell us about a security incident affecting our data within a contractually agreed window of 72 hours or less?"
+weight = 3
+depth = "lite"
+critical = true
+na = false
+ask = "Add a breach notification clause of 72 hours or less to the contract and name a security contact."
+
+[[question]]
+id = "IR-02"
+domain = "incident_response"
+text = "Is there a written incident response plan with named roles and contacts?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Write an incident response plan with named roles and send the table of contents and approval date."
+
+[[question]]
+id = "IR-03"
+domain = "incident_response"
+text = "Has the incident response plan been rehearsed in the last twelve months?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Run a tabletop exercise and share the date, scenario and action list."
+
+[[question]]
+id = "IR-04"
+domain = "incident_response"
+text = "Are post-incident reviews written up, with corrective actions tracked to closure?"
+weight = 1
+depth = "full"
+critical = false
+na = false
+ask = "Track post-incident actions in a ticketing system and report closure rates."
+
+# Business continuity and disaster recovery
+[[question]]
+id = "BC-01"
+domain = "continuity"
+text = "Are backups of systems holding our data taken and kept in a separate location or account?"
+weight = 2
+depth = "lite"
+critical = false
+na = true
+ask = "Store backups in a separate account or location from the primary systems."
+
+[[question]]
+id = "BC-02"
+domain = "continuity"
+text = "Has a restore from backup been tested in the last twelve months?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Run and document a restore test, including how long it took."
+
+[[question]]
+id = "BC-03"
+domain = "continuity"
+text = "Are recovery time and recovery point targets defined for the service you provide us?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Agree recovery time and recovery point targets for our service and add them to the contract schedule."
+
+[[question]]
+id = "BC-04"
+domain = "continuity"
+text = "Has the continuity plan been tested against losing a primary site or cloud region?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Test failover to a second site or region and share the results."
+
+# The vendor's own subprocessors
+[[question]]
+id = "SP-01"
+domain = "subprocessors"
+text = "Do you keep a current list of the subprocessors that can access our data?"
+weight = 2
+depth = "lite"
+critical = false
+na = true
+ask = "Publish or send a current subprocessor list with the data each one can reach."
+
+[[question]]
+id = "SP-02"
+domain = "subprocessors"
+text = "Will you tell us in advance before adding a subprocessor that handles our data?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Add an advance notice period for new subprocessors to the contract."
+
+[[question]]
+id = "SP-03"
+domain = "subprocessors"
+text = "Do you check the security of your own subprocessors before signing them and at regular intervals after?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Describe how you review your subprocessors and share the most recent review date for each."
+
+[[question]]
+id = "SP-04"
+domain = "subprocessors"
+text = "Do your contracts with subprocessors carry security and breach notice terms at least as strict as ours?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Flow our security and notification terms down to subprocessor contracts."
+
+# Data handling and retention
+[[question]]
+id = "DH-01"
+domain = "data_handling"
+text = "Is our data kept logically separate from other customers' data?"
+weight = 2
+depth = "lite"
+critical = false
+na = true
+ask = "Explain the tenant separation model and how it is tested."
+
+[[question]]
+id = "DH-02"
+domain = "data_handling"
+text = "Is there a written retention schedule, and will you delete our data at contract end when asked?"
+weight = 2
+depth = "standard"
+critical = false
+na = false
+ask = "Share the retention schedule and commit to deletion at contract end in writing."
+
+[[question]]
+id = "DH-03"
+domain = "data_handling"
+text = "Is production data kept out of development and test environments, or masked before it gets there?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Stop copying unmasked production data into non-production environments."
+
+[[question]]
+id = "DH-04"
+domain = "data_handling"
+text = "Can you give us a record of deletion when our data is disposed of?"
+weight = 1
+depth = "full"
+critical = false
+na = false
+ask = "Provide a deletion record template and issue one when our data is disposed of."
+
+# Vulnerability management
+[[question]]
+id = "VM-01"
+domain = "vulnerability_mgmt"
+text = "Are critical security patches applied to internet-facing systems within 14 days of release?"
+weight = 3
+depth = "lite"
+critical = true
+na = false
+ask = "Set a 14 day patch target for critical fixes on internet-facing systems and report current compliance."
+
+[[question]]
+id = "VM-02"
+domain = "vulnerability_mgmt"
+text = "Is an independent penetration test run at least once a year, with findings tracked to closure?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Commission an annual third-party penetration test and send the executive summary and remediation status."
+
+[[question]]
+id = "VM-03"
+domain = "vulnerability_mgmt"
+text = "Are authenticated vulnerability scans run at least monthly?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Run monthly authenticated scans and share the trend of open high and critical findings."
+
+[[question]]
+id = "VM-04"
+domain = "vulnerability_mgmt"
+text = "Is there a public way for outside researchers to report vulnerabilities to you?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Publish a vulnerability disclosure contact or policy."
+
+# Secure development
+[[question]]
+id = "SD-01"
+domain = "secure_sdlc"
+text = "Is every production code change reviewed by a second person before release?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Require peer review on every change merged to production branches."
+
+[[question]]
+id = "SD-02"
+domain = "secure_sdlc"
+text = "Are third-party libraries checked for known vulnerabilities as part of the build?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Add dependency vulnerability scanning to the build pipeline."
+
+[[question]]
+id = "SD-03"
+domain = "secure_sdlc"
+text = "Are secrets kept out of source code, with automated checks that catch mistakes?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Move secrets to a secrets manager and add automated secret scanning on commits."
+
+[[question]]
+id = "SD-04"
+domain = "secure_sdlc"
+text = "Do developers get secure coding training at least once a year?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Run annual secure coding training and record completion."
+
+# Privacy
+[[question]]
+id = "PR-01"
+domain = "privacy"
+text = "Do you process our personal data only on our documented instructions?"
+weight = 2
+depth = "lite"
+critical = false
+na = true
+ask = "Sign a data processing agreement that limits processing to our instructions."
+
+[[question]]
+id = "PR-02"
+domain = "privacy"
+text = "Can you help us answer individuals' requests to access, correct or delete their data within legal deadlines?"
+weight = 2
+depth = "standard"
+critical = false
+na = true
+ask = "Describe the process and turnaround time for individual data requests."
+
+[[question]]
+id = "PR-03"
+domain = "privacy"
+text = "Do you assess privacy impact before starting new processing of personal data?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Adopt a privacy impact assessment step for new processing activities."
+
+[[question]]
+id = "PR-04"
+domain = "privacy"
+text = "Is personal data moved between countries only under a documented legal basis?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Document where our data is stored and the legal basis for each cross-border transfer."
+
+# Physical security
+[[question]]
+id = "PH-01"
+domain = "physical"
+text = "Are sites that host our data protected by badge access and visitor logs?"
+weight = 1
+depth = "standard"
+critical = false
+na = true
+ask = "Confirm physical access controls at each hosting site or the hosting provider's attestation."
+
+[[question]]
+id = "PH-02"
+domain = "physical"
+text = "Is media that held our data destroyed by a documented method when it is retired?"
+weight = 1
+depth = "full"
+critical = false
+na = true
+ask = "Document the media destruction method and keep destruction records."
+
+[[question]]
+id = "PH-03"
+domain = "physical"
+text = "Do laptops and workstations that handle our data use full-disk encryption and an automatic screen lock?"
+weight = 1
+depth = "full"
+critical = false
+na = false
+ask = "Enforce disk encryption and screen lock through device management and report coverage."

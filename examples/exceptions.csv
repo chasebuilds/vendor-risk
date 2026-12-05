@@ -1,0 +1,4 @@
+exception_id,vendor_id,question_id,description,approver,approved_on,expires_on,compensating_controls
+EX-001,V038,VM-01,Accepted gap on VM-01 pending vendor roadmap,CISO,2026-11-22,2026-12-25,Quarterly check-in with vendor
+EX-002,V034,AC-04,Accepted gap on AC-04 pending vendor roadmap,CISO,2026-06-27,2027-02-28,Quarterly check-in with vendor
+EX-003,V032,VM-01,Accepted gap on VM-01 pending vendor roadmap,IT Director,2026-08-15,2027-06-18,Access limited by our proxy
