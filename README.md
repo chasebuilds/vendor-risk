@@ -308,6 +308,10 @@ pytest
 
 CI runs ruff and pytest on Ubuntu and Windows with Python 3.11 and 3.14.
 
+## Related projects
+
+- [access-review](https://github.com/chasebuilds/access-review): user access review automation
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
